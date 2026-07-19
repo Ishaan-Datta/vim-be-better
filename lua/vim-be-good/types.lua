@@ -13,6 +13,8 @@ local games = {
     "relative",
     "hjkl",
     "whackamole",
+    "line-ends",
+    "new-lines",
     "random",
 }
 

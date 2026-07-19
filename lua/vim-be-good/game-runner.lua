@@ -6,6 +6,8 @@ local WordRound = require("vim-be-good.games.words");
 local CiRound = require("vim-be-good.games.ci");
 local HjklRound = require("vim-be-good.games.hjkl");
 local WhackAMoleRound = require("vim-be-good.games.whackamole");
+local LineEndsRound = require("vim-be-good.games.line-ends");
+local NewLinesRound = require("vim-be-good.games.new-lines");
 local log = require("vim-be-good.log");
 local statistics = require("vim-be-good.statistics");
 
@@ -41,6 +43,14 @@ local games = {
 
     whackamole = function(difficulty, window)
         return WhackAMoleRound:new(difficulty, window)
+    end,
+
+    ["line-ends"] = function(difficulty, window)
+        return LineEndsRound:new(difficulty, window)
+    end,
+
+    ["new-lines"] = function(difficulty, window)
+        return NewLinesRound:new(difficulty, window)
     end,
 }
 
@@ -269,6 +279,10 @@ end
 
 function GameRunner:close()
     log.info("GameRunner:close()", debug.traceback())
+    if self.round and self.round.cleanup then
+        self.round:cleanup()
+    end
+
     self.window.buffer:removeListener(self.onChange)
     self.ended = true
 end
