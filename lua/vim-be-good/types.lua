@@ -13,7 +13,6 @@ local games = {
     "relative",
     "hjkl",
     "whackamole",
-    "snake",
     "random",
 }
 
@@ -21,4 +20,3 @@ return {
     difficulty = difficulty,
     games = games
 }
-
