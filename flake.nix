@@ -18,7 +18,11 @@
         neovim = pkgs.neovim.override {
           configure = {
             packages.vim-be-better = {
-              start = [ plugin ];
+              start = [
+                pkgs.vimPlugins.vim-plug
+                pkgs.vimPlugins.gruvbox-community
+                plugin
+              ];
             };
           };
         };
@@ -26,7 +30,7 @@
           name = "vim-be-better";
           runtimeInputs = [ neovim ];
           text = ''
-            exec nvim -c 'VimBeGood' "$@"
+            exec nvim -u ${./nix/init.vim} -c 'VimBeGood' "$@"
           '';
         };
       in

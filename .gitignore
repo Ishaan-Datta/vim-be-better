@@ -1,9 +1,11 @@
 node_modules
 test
 .zshrc.bak
+.direnv
 nvim.log
 out
 out.log
+result
 rplugin
 result
 .direnv
