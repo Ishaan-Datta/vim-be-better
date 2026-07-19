@@ -42,7 +42,6 @@ local games = {
     whackamole = function(difficulty, window)
         return WhackAMoleRound:new(difficulty, window)
     end,
-
 }
 
 local runningId = 0
@@ -208,10 +207,12 @@ function GameRunner:checkForWin()
     self:endRound(true)
 end
 
-function GameRunner:endRound(success)
+function GameRunner:endRound(success, reason)
     success = success or false
 
     self.running = false
+    runningId = runningId + 1
+
     if success then
         self.results.successes = self.results.successes + 1
     else
@@ -232,14 +233,30 @@ function GameRunner:endRound(success)
         time = totalTime,
     }
     Stats:logResult(result)
+    self.currentRound = self.results.successes + 1
+
     log.info("endRound", self.currentRound, self.config.roundCount)
-    if self.currentRound >= self.config.roundCount then -- TODO: self.config.roundCount then
+    if self.results.successes >= self.config.roundCount then
         self:endGame()
         return
     end
-    self.currentRound = self.currentRound + 1
 
     if not self.window:isValid() then
+        return
+    end
+
+    if not success then
+        self.window.buffer:setInstructions({})
+        self.window.buffer:render({
+            string.format("Round failed: %s", reason or "time expired"),
+            "Next round starting...",
+        })
+
+        vim.defer_fn(function()
+            if self.state ~= states.gameEnd and self.window:isValid() then
+                self:run()
+            end
+        end, 2500)
         return
     end
 
@@ -254,7 +271,7 @@ end
 
 function GameRunner:renderEndGame()
     self.window.buffer:debugLine(string.format(
-        "Round %d / %d", self.currentRound, self.config.roundCount))
+        "Round %d / %d", math.min(self.currentRound, self.config.roundCount), self.config.roundCount))
 
     local lines = {}
     local sum = 0
@@ -302,7 +319,7 @@ function GameRunner:run()
         "Round %d / %d", self.currentRound, self.config.roundCount))
 
     if roundConfig.canEndRound then
-        self.round:setEndRoundCallback(function() self:endRound() end)
+        self.round:setEndRoundCallback(function(reason) self:endRound(false, reason or "mis-input") end)
     end
     self.window.buffer:setInstructions(self.round.getInstructions())
     local lines, cursorLine, cursorCol = self.round:render()
@@ -336,10 +353,9 @@ function GameRunner:run()
             return
         end
 
-        self:endRound()
+        self:endRound(false, "time expired")
     end, roundConfig.roundTime)
 
 end
 
 return GameRunner
-
