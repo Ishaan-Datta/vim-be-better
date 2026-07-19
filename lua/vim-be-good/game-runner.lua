@@ -213,6 +213,10 @@ function GameRunner:endRound(success, reason)
     self.running = false
     runningId = runningId + 1
 
+    if self.round.cleanup then
+        self.round:cleanup()
+    end
+
     if success then
         self.results.successes = self.results.successes + 1
     else
