@@ -15,6 +15,7 @@ local games = {
     "whackamole",
     "line-ends",
     "new-lines",
+    "find-till",
     "random",
 }
 

@@ -8,6 +8,7 @@ local HjklRound = require("vim-be-good.games.hjkl");
 local WhackAMoleRound = require("vim-be-good.games.whackamole");
 local LineEndsRound = require("vim-be-good.games.line-ends");
 local NewLinesRound = require("vim-be-good.games.new-lines");
+local FindTillRound = require("vim-be-good.games.find-till");
 local log = require("vim-be-good.log");
 local statistics = require("vim-be-good.statistics");
 
@@ -51,6 +52,10 @@ local games = {
 
     ["new-lines"] = function(difficulty, window)
         return NewLinesRound:new(difficulty, window)
+    end,
+
+    ["find-till"] = function(difficulty, window)
+        return FindTillRound:new(difficulty, window)
     end,
 }
 
