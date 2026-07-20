@@ -5,10 +5,11 @@ local gameLineCount = 5
 
 local instructions = {
     "delete the target character using search motions",
-    "use / or ? to search, n/N to repeat, then x",
+    "use /, ?, *, # to search, n/N to repeat, then x",
 }
 
 local searchKeys = { "/", "?" }
+local quickSearchKeys = { "*", "#" }
 local trackedKeys = { "n", "N", "x", "h", "j", "k", "l", "w", "e", "b", "W", "E", "B", "0", "^", "$", "f", "F", "t", "T", "<Left>", "<Right>", "<Up>", "<Down>" }
 local currentSearchRound = nil
 
@@ -71,6 +72,64 @@ local rounds = {
             { key = "N" },
         },
     },
+    {
+        description = "delete the next foo with * then x",
+        line = "foo alpha foo beta",
+        expected = "foo alpha oo beta",
+        cursorCol = 0,
+        steps = {
+            { key = "*", word = "foo" },
+        },
+    },
+    {
+        description = "delete the previous foo with # then x",
+        line = "foo alpha foo beta",
+        expected = "oo alpha foo beta",
+        cursorCol = 10,
+        steps = {
+            { key = "#", word = "foo" },
+        },
+    },
+    {
+        description = "delete the third foo with * then n then x",
+        line = "foo one foo two foo",
+        expected = "foo one foo two oo",
+        cursorCol = 0,
+        steps = {
+            { key = "*", word = "foo" },
+            { key = "n" },
+        },
+    },
+    {
+        description = "delete the first foo with # then n then x",
+        line = "foo one foo two foo",
+        expected = "oo one foo two foo",
+        cursorCol = 16,
+        steps = {
+            { key = "#", word = "foo" },
+            { key = "n" },
+        },
+    },
+    {
+        description = "delete the middle foo with * then N then x",
+        line = "foo one foo two foo",
+        expected = "foo one oo two foo",
+        cursorCol = 8,
+        steps = {
+            { key = "*", word = "foo" },
+            { key = "N" },
+        },
+    },
+    {
+        description = "delete the middle foo with # then N then x",
+        line = "foo one foo two foo",
+        expected = "foo one oo two foo",
+        cursorCol = 8,
+        steps = {
+            { key = "#", word = "foo" },
+            { key = "N" },
+        },
+    },
 }
 
 local function commandForStep(step)
@@ -123,6 +182,14 @@ function _G.VimBeGoodSearchTrackSearch(key)
     return currentSearchRound:trackSearch(key)
 end
 
+function _G.VimBeGoodSearchTrackQuickSearch(key)
+    if currentSearchRound == nil then
+        return key
+    end
+
+    return currentSearchRound:trackQuickSearch(key)
+end
+
 function _G.VimBeGoodSearchTrackKey(key)
     if currentSearchRound == nil then
         return key
@@ -148,7 +215,7 @@ function Search:getInstructions()
     if currentSearchRound ~= nil and currentSearchRound.config ~= nil then
         return {
             currentSearchRound.config.description,
-            "use / or ? to search, n/N to repeat, then x",
+            "use /, ?, *, # to search, n/N to repeat, then x",
         }
     end
 
@@ -190,6 +257,13 @@ function Search:attachKeyMaps()
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
     end
 
+    for idx = 1, #quickSearchKeys do
+        local key = quickSearchKeys[idx]
+        local rhs = string.format('v:lua.VimBeGoodSearchTrackQuickSearch("%s")', key)
+
+        vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
+    end
+
     for idx = 1, #trackedKeys do
         local key = trackedKeys[idx]
         local rhs = string.format('v:lua.VimBeGoodSearchTrackKey("%s")', key)
@@ -215,6 +289,10 @@ function Search:cleanup()
 
     for idx = 1, #searchKeys do
         pcall(vim.api.nvim_buf_del_keymap, bufnr, "n", searchKeys[idx])
+    end
+
+    for idx = 1, #quickSearchKeys do
+        pcall(vim.api.nvim_buf_del_keymap, bufnr, "n", quickSearchKeys[idx])
     end
 
     for idx = 1, #trackedKeys do
@@ -255,6 +333,14 @@ function Search:wrongSearchReason(actual)
         return string.format("Use %s to repeat the previous search instead of typing %s again. Needed: %s", expected.key, commandForStep(actual), self:expectedCommands())
     end
 
+    if expected.key == "*" or expected.key == "#" then
+        if actual.pattern == expected.word then
+            return string.format("Use %s to search for the word under the cursor instead of typing %s. Needed: %s", expected.key, commandForStep(actual), self:expectedCommands())
+        end
+
+        return string.format("Use %s to search for %s under the cursor, not %s. Needed: %s", expected.key, expected.word, commandForStep(actual), self:expectedCommands())
+    end
+
     if actual.pattern ~= expected.pattern then
         return string.format("Search for %s with %s, not %s. Needed: %s", expected.pattern, commandForStep(expected), commandForStep(actual), self:expectedCommands())
     end
@@ -287,6 +373,49 @@ function Search:trackSearch(key)
     self.motionIdx = self.motionIdx + 1
 
     return key .. pattern .. "\r"
+end
+
+function Search:wrongQuickSearchReason(actual)
+    local expected = self.config.steps[self.motionIdx]
+
+    if expected == nil then
+        return string.format("Use x after reaching the target. Needed: %s", self:expectedCommands())
+    end
+
+    if expected.key == "n" or expected.key == "N" then
+        return string.format("Use %s to repeat the previous search instead of typing %s again. Needed: %s", expected.key, actual.key, self:expectedCommands())
+    end
+
+    if expected.key == "/" or expected.key == "?" then
+        return string.format("Use %s here, not quick word search %s. Needed: %s", commandForStep(expected), actual.key, self:expectedCommands())
+    end
+
+    if expected.key == "*" and actual.key == "#" then
+        return string.format("The target word is ahead of the cursor. Use *. Needed: %s", self:expectedCommands())
+    end
+
+    if expected.key == "#" and actual.key == "*" then
+        return string.format("The target word is behind the cursor. Use #. Needed: %s", self:expectedCommands())
+    end
+
+    return string.format("Inefficient search %s. Needed: %s", actual.key, self:expectedCommands())
+end
+
+function Search:trackQuickSearch(key)
+    if self.config == nil then
+        return key
+    end
+
+    local expected = self.config.steps[self.motionIdx]
+    local actual = { key = key }
+
+    if expected == nil or expected.key ~= key then
+        return self:fail(self:wrongQuickSearchReason(actual))
+    end
+
+    self.motionIdx = self.motionIdx + 1
+
+    return key
 end
 
 function Search:trackKey(key)
