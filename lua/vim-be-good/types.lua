@@ -16,6 +16,7 @@ local games = {
     "line-ends",
     "new-lines",
     "find-till",
+    "search",
     "random",
 }
 
