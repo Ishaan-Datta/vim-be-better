@@ -17,6 +17,7 @@ local games = {
     "new-lines",
     "find-till",
     "search",
+    "small-edits",
     "random",
 }
 

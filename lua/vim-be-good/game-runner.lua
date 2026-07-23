@@ -10,6 +10,7 @@ local LineEndsRound = require("vim-be-good.games.line-ends");
 local NewLinesRound = require("vim-be-good.games.new-lines");
 local FindTillRound = require("vim-be-good.games.find-till");
 local SearchRound = require("vim-be-good.games.search");
+local SmallEditsRound = require("vim-be-good.games.small-edits");
 local log = require("vim-be-good.log");
 local statistics = require("vim-be-good.statistics");
 
@@ -62,11 +63,19 @@ local games = {
     search = function(difficulty, window)
         return SearchRound:new(difficulty, window)
     end,
+
+    ["small-edits"] = function(difficulty, window)
+        return SmallEditsRound:new(difficulty, window)
+    end,
 }
 
 local runningId = 0
 
 local GameRunner = {}
+
+local function stopInsertMode()
+    pcall(vim.cmd, "stopinsert")
+end
 
 local function getGame(game, difficulty, window)
     log.info("getGame", game, difficulty, window)
@@ -229,6 +238,8 @@ end
 
 function GameRunner:endRound(success, reason)
     success = success or false
+
+    stopInsertMode()
 
     self.running = false
     runningId = runningId + 1
