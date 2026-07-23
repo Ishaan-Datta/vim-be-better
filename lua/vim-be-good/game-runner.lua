@@ -12,6 +12,7 @@ local FindTillRound = require("vim-be-good.games.find-till");
 local SearchRound = require("vim-be-good.games.search");
 local SmallEditsRound = require("vim-be-good.games.small-edits");
 local StructuralRound = require("vim-be-good.games.structural");
+local WindowScrollsRound = require("vim-be-good.games.window-scrolls");
 local log = require("vim-be-good.log");
 local statistics = require("vim-be-good.statistics");
 
@@ -71,6 +72,10 @@ local games = {
 
     structural = function(difficulty, window)
         return StructuralRound:new(difficulty, window)
+    end,
+
+    ["window-scrolls"] = function(difficulty, window)
+        return WindowScrollsRound:new(difficulty, window)
     end,
 }
 
@@ -379,6 +384,10 @@ function GameRunner:run()
     log.info("Setting current line to", cursorLine, cursorCol)
     if cursorLine > 0 and not roundConfig.noCursor then
          vim.api.nvim_win_set_cursor(0, {cursorLine, cursorCol})
+    end
+
+    if self.round.postRender then
+        self.round:postRender()
     end
 
     self.startTime = GameUtils.getTime()

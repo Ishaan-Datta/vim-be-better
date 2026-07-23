@@ -19,6 +19,7 @@ local games = {
     "search",
     "small-edits",
     "structural",
+    "window-scrolls",
     "random",
 }
 
