@@ -3,12 +3,34 @@ local log = require("vim-be-better.log")
 
 local instructions = {
     "delete the target line using window scroll/navigation",
-    "use <C-u>/<C-d>/<C-f>/<C-b>/H/M/L, then dd",
+    "choose the efficient window movement, then delete the line",
 }
 
 local scrollAmount = 6
 local motionKeys = { "<C-u>", "<C-d>", "<C-f>", "<C-b>", "H", "M", "L" }
-local trackedKeys = { "dd", "x", "h", "j", "k", "l", "w", "e", "b", "W", "E", "B", "0", "^", "$", "gg", "G", "<Left>", "<Right>", "<Up>", "<Down>" }
+local trackedKeys = {
+    "dd",
+    "x",
+    "h",
+    "j",
+    "k",
+    "l",
+    "w",
+    "e",
+    "b",
+    "W",
+    "E",
+    "B",
+    "0",
+    "^",
+    "$",
+    "gg",
+    "G",
+    "<Left>",
+    "<Right>",
+    "<Up>",
+    "<Down>",
+}
 local currentWindowScrollsRound = nil
 
 local function normalizeKey(key)
@@ -109,12 +131,11 @@ local function linesEqual(left, right)
     return true
 end
 
-local function makeRound(command, description, cursorLine, topLine, targetLine, lineCount)
+local function makeRound(command, cursorLine, topLine, targetLine, lineCount)
     local lines = makeLines(lineCount, targetLine)
 
     return {
         command = command,
-        description = description,
         lines = lines,
         expected = expectedLines(lines, targetLine),
         cursorLine = cursorLine,
@@ -136,20 +157,26 @@ local function roundFactories(height)
     return {
         function()
             local cursorLine = 30
-            return makeRound("<C-u>", "delete the line reached by <C-u> then dd", cursorLine, cursorLine - scrollAmount - 1, cursorLine - scrollAmount, lineCount)
+            return makeRound("<C-u>", cursorLine, cursorLine - scrollAmount - 1, cursorLine - scrollAmount, lineCount)
         end,
         function()
             local cursorLine = 24
-            return makeRound("<C-d>", "delete the line reached by <C-d> then dd", cursorLine, cursorLine, cursorLine + scrollAmount, lineCount)
+            return makeRound("<C-d>", cursorLine, cursorLine, cursorLine + scrollAmount, lineCount)
         end,
         function()
-            return makeRound("<C-f>", "delete the line reached by <C-f> then dd", pageForwardCursor, pageForwardCursor, pageForwardCursor + height - 2, lineCount)
+            return makeRound("<C-f>", pageForwardCursor, pageForwardCursor, pageForwardCursor + height - 2, lineCount)
         end,
         function()
-            return makeRound("<C-b>", "delete the line reached by <C-b> then dd", pageBackwardCursor, pageBackwardCursor - height + 1, pageBackwardCursor - height + 2, lineCount)
+            return makeRound(
+                "<C-b>",
+                pageBackwardCursor,
+                pageBackwardCursor - height + 1,
+                pageBackwardCursor - height + 2,
+                lineCount
+            )
         end,
         function()
-            return makeRound("H", "delete the top visible line with H then dd", topLine + hmlCursorOffset, topLine, topLine, lineCount)
+            return makeRound("H", topLine + hmlCursorOffset, topLine, topLine, lineCount)
         end,
         function()
             local cursorLine = topLine
@@ -157,10 +184,10 @@ local function roundFactories(height)
                 cursorLine = topLine + 1
             end
 
-            return makeRound("M", "delete the middle visible line with M then dd", cursorLine, topLine, middleTarget, lineCount)
+            return makeRound("M", cursorLine, topLine, middleTarget, lineCount)
         end,
         function()
-            return makeRound("L", "delete the bottom visible line with L then dd", topLine, topLine, bottomTarget, lineCount)
+            return makeRound("L", topLine, topLine, bottomTarget, lineCount)
         end,
     }
 end
@@ -194,14 +221,7 @@ function WindowScrolls:new(difficulty, window)
     return setmetatable(round, self)
 end
 
-function WindowScrolls:getInstructions()
-    if currentWindowScrollsRound ~= nil and currentWindowScrollsRound.config ~= nil then
-        return {
-            currentWindowScrollsRound.config.description,
-            "use <C-u>/<C-d>/<C-f>/<C-b>/H/M/L, then dd",
-        }
-    end
-
+function WindowScrolls.getInstructions()
     return instructions
 end
 
@@ -213,7 +233,6 @@ function WindowScrolls:getConfig()
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
         command = round.command,
-        description = round.description,
         lines = round.lines,
         expected = round.expected,
         cursorLine = round.cursorLine,
@@ -255,7 +274,6 @@ function WindowScrolls:postRender()
         col = 0,
         curswant = 0,
     })
-    vim.api.nvim_echo({ { self.config.description } }, false, {})
 end
 
 function WindowScrolls:attachKeyMaps()
@@ -383,7 +401,9 @@ function WindowScrolls:trackKey(key)
 
     if key == "dd" then
         if not self.usedMotion then
-            return self:fail(string.format("Move with %s before deleting. Needed: %s", self.config.command, self:expectedCommands()))
+            return self:fail(
+                string.format("Move with %s before deleting. Needed: %s", self.config.command, self:expectedCommands())
+            )
         end
 
         self.usedDelete = true
@@ -402,7 +422,12 @@ function WindowScrolls:checkForWin()
 
     if linesEqual(lines, self.config.expected) then
         if not self.usedMotion or not self.usedDelete then
-            self:fail(string.format("Deleted the target, but not with the window scroll sequence. Needed: %s", self:expectedCommands()))
+            self:fail(
+                string.format(
+                    "Deleted the target, but not with the window scroll sequence. Needed: %s",
+                    self:expectedCommands()
+                )
+            )
             return false
         end
 
@@ -421,7 +446,7 @@ function WindowScrolls:render()
     return self.config.lines, self.config.cursorLine, self.config.cursorCol
 end
 
-function WindowScrolls:name()
+function WindowScrolls.name()
     return "window-scrolls"
 end
 
