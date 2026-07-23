@@ -1,5 +1,5 @@
-local GameUtils = require("vim-be-good.game-utils")
-local log = require("vim-be-good.log")
+local GameUtils = require("vim-be-better.game-utils")
+local log = require("vim-be-better.log")
 local gameLineCount = 5
 
 local instructions = {
@@ -133,7 +133,7 @@ local rounds = {
     },
 }
 
-function _G.VimBeGoodWordsTrack(mode, key, count)
+function _G.VimBeBetterWordsTrack(mode, key, count)
     if currentWordsRound == nil then
         return key
     end
@@ -195,8 +195,8 @@ function Words:attachMotionMaps()
 
     for idx = 1, #motionKeys do
         local key = motionKeys[idx]
-        local normalRhs = string.format('v:lua.VimBeGoodWordsTrack("normal", "%s", v:count1)', key)
-        local operatorRhs = string.format('v:lua.VimBeGoodWordsTrack("operator", "%s", v:count1)', key)
+        local normalRhs = string.format('v:lua.VimBeBetterWordsTrack("normal", "%s", v:count1)', key)
+        local operatorRhs = string.format('v:lua.VimBeBetterWordsTrack("operator", "%s", v:count1)', key)
 
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, normalRhs, { expr = true, noremap = true, silent = true })
         vim.api.nvim_buf_set_keymap(bufnr, "o", key, operatorRhs, { expr = true, noremap = true, silent = true })

@@ -1,5 +1,5 @@
-local GameUtils = require("vim-be-good.game-utils")
-local log = require("vim-be-good.log")
+local GameUtils = require("vim-be-better.game-utils")
+local log = require("vim-be-better.log")
 
 local gameLineCount = 5
 
@@ -119,7 +119,7 @@ local function normalizeKey(key)
     return key
 end
 
-function _G.VimBeGoodSmallEditsTrackReplace()
+function _G.VimBeBetterSmallEditsTrackReplace()
     if currentSmallEditsRound == nil then
         return "r" .. readReplaceChar()
     end
@@ -127,7 +127,7 @@ function _G.VimBeGoodSmallEditsTrackReplace()
     return currentSmallEditsRound:trackReplace()
 end
 
-function _G.VimBeGoodSmallEditsTrackKey(key)
+function _G.VimBeBetterSmallEditsTrackKey(key)
     if currentSmallEditsRound == nil then
         return keyReturn(key)
     end
@@ -191,7 +191,7 @@ function SmallEdits:attachKeyMaps()
     for idx = 1, #replaceKeys do
         local key = replaceKeys[idx]
 
-        vim.api.nvim_buf_set_keymap(bufnr, "n", key, "v:lua.VimBeGoodSmallEditsTrackReplace()", { expr = true, noremap = true, silent = true })
+        vim.api.nvim_buf_set_keymap(bufnr, "n", key, "v:lua.VimBeBetterSmallEditsTrackReplace()", { expr = true, noremap = true, silent = true })
     end
 
     for idx = 1, #trackedKeys do
@@ -204,7 +204,7 @@ function SmallEdits:attachKeyMaps()
             mapKey = "ctrl-x"
         end
 
-        local rhs = string.format('v:lua.VimBeGoodSmallEditsTrackKey("%s")', mapKey)
+        local rhs = string.format('v:lua.VimBeBetterSmallEditsTrackKey("%s")', mapKey)
 
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
     end

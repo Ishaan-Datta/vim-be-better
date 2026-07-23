@@ -1,5 +1,5 @@
 {
-  description = "VimBeGood packaged as a runnable Neovim game";
+  description = "VimBeBetter packaged as a runnable Neovim game";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -30,7 +30,7 @@
           name = "vim-be-better";
           runtimeInputs = [ neovim ];
           text = ''
-            exec nvim -u ${./nix/init.vim} -c 'VimBeGood' "$@"
+            exec nvim -u ${./nix/init.vim} -c 'VimBeBetter' "$@"
           '';
         };
       in

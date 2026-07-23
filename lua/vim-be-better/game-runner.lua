@@ -1,20 +1,20 @@
-local bind = require("vim-be-good.bind");
-local types = require("vim-be-good.types");
-local GameUtils = require("vim-be-good.game-utils");
-local RelativeRound = require("vim-be-good.games.relative");
-local WordRound = require("vim-be-good.games.words");
-local CiRound = require("vim-be-good.games.ci");
-local HjklRound = require("vim-be-good.games.hjkl");
-local WhackAMoleRound = require("vim-be-good.games.whackamole");
-local LineEndsRound = require("vim-be-good.games.line-ends");
-local NewLinesRound = require("vim-be-good.games.new-lines");
-local FindTillRound = require("vim-be-good.games.find-till");
-local SearchRound = require("vim-be-good.games.search");
-local SmallEditsRound = require("vim-be-good.games.small-edits");
-local StructuralRound = require("vim-be-good.games.structural");
-local WindowScrollsRound = require("vim-be-good.games.window-scrolls");
-local log = require("vim-be-good.log");
-local statistics = require("vim-be-good.statistics");
+local bind = require("vim-be-better.bind");
+local types = require("vim-be-better.types");
+local GameUtils = require("vim-be-better.game-utils");
+local RelativeRound = require("vim-be-better.games.relative");
+local WordRound = require("vim-be-better.games.words");
+local CiRound = require("vim-be-better.games.ci");
+local HjklRound = require("vim-be-better.games.hjkl");
+local WhackAMoleRound = require("vim-be-better.games.whackamole");
+local LineEndsRound = require("vim-be-better.games.line-ends");
+local NewLinesRound = require("vim-be-better.games.new-lines");
+local FindTillRound = require("vim-be-better.games.find-till");
+local SearchRound = require("vim-be-better.games.search");
+local SmallEditsRound = require("vim-be-better.games.small-edits");
+local StructuralRound = require("vim-be-better.games.structural");
+local WindowScrollsRound = require("vim-be-better.games.window-scrolls");
+local log = require("vim-be-better.log");
+local statistics = require("vim-be-better.statistics");
 
 Stats = statistics:new()
 
@@ -84,7 +84,7 @@ local failureContinueRunner = nil
 
 local GameRunner = {}
 
-function _G.VimBeGoodContinueAfterFailure()
+function _G.VimBeBetterContinueAfterFailure()
     if failureContinueRunner == nil then
         return ""
     end
@@ -339,7 +339,7 @@ function GameRunner:waitForFailureContinue()
     failureContinueRunner = self
 
     local bufnr = self.window.buffer.bufh
-    vim.api.nvim_buf_set_keymap(bufnr, "n", "<CR>", "v:lua.VimBeGoodContinueAfterFailure()", { expr = true, noremap = true, silent = true })
+    vim.api.nvim_buf_set_keymap(bufnr, "n", "<CR>", "v:lua.VimBeBetterContinueAfterFailure()", { expr = true, noremap = true, silent = true })
 end
 
 function GameRunner:continueAfterFailure()

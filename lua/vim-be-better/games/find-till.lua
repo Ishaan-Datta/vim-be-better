@@ -1,5 +1,5 @@
-local GameUtils = require("vim-be-good.game-utils")
-local log = require("vim-be-good.log")
+local GameUtils = require("vim-be-better.game-utils")
+local log = require("vim-be-better.log")
 
 local gameLineCount = 5
 
@@ -121,7 +121,7 @@ local function readSearchChar()
     return char
 end
 
-function _G.VimBeGoodFindTillTrackSearch(key)
+function _G.VimBeBetterFindTillTrackSearch(key)
     if currentFindTillRound == nil then
         return key .. readSearchChar()
     end
@@ -129,7 +129,7 @@ function _G.VimBeGoodFindTillTrackSearch(key)
     return currentFindTillRound:trackSearch(key)
 end
 
-function _G.VimBeGoodFindTillTrackKey(key)
+function _G.VimBeBetterFindTillTrackKey(key)
     if currentFindTillRound == nil then
         return key
     end
@@ -191,14 +191,14 @@ function FindTill:attachKeyMaps()
 
     for idx = 1, #searchKeys do
         local key = searchKeys[idx]
-        local rhs = string.format('v:lua.VimBeGoodFindTillTrackSearch("%s")', key)
+        local rhs = string.format('v:lua.VimBeBetterFindTillTrackSearch("%s")', key)
 
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
     end
 
     for idx = 1, #trackedKeys do
         local key = trackedKeys[idx]
-        local rhs = string.format('v:lua.VimBeGoodFindTillTrackKey("%s")', key)
+        local rhs = string.format('v:lua.VimBeBetterFindTillTrackKey("%s")', key)
 
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
     end

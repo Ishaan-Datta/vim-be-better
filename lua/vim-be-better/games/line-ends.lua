@@ -1,5 +1,5 @@
-local GameUtils = require("vim-be-good.game-utils")
-local log = require("vim-be-good.log")
+local GameUtils = require("vim-be-better.game-utils")
+local log = require("vim-be-better.log")
 
 local gameLineCount = 5
 
@@ -28,7 +28,7 @@ local function expectedLine(round)
     return round.line .. round.insertText
 end
 
-function _G.VimBeGoodLineEndsTrack(key)
+function _G.VimBeBetterLineEndsTrack(key)
     if currentLineEndsRound == nil then
         return key
     end
@@ -90,7 +90,7 @@ function LineEnds:attachKeyMaps()
 
     for idx = 1, #trackedKeys do
         local key = trackedKeys[idx]
-        local rhs = string.format('v:lua.VimBeGoodLineEndsTrack("%s")', key)
+        local rhs = string.format('v:lua.VimBeBetterLineEndsTrack("%s")', key)
 
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
     end

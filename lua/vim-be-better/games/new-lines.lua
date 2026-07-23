@@ -1,5 +1,5 @@
-local GameUtils = require("vim-be-good.game-utils")
-local log = require("vim-be-good.log")
+local GameUtils = require("vim-be-better.game-utils")
+local log = require("vim-be-better.log")
 
 local gameLineCount = 5
 local targetLine = 3
@@ -47,7 +47,7 @@ local function compareLines(actual, expected)
     return true
 end
 
-function _G.VimBeGoodNewLinesTrack(key)
+function _G.VimBeBetterNewLinesTrack(key)
     if currentNewLinesRound == nil then
         return key
     end
@@ -109,7 +109,7 @@ function NewLines:attachKeyMaps()
 
     for idx = 1, #trackedKeys do
         local key = trackedKeys[idx]
-        local rhs = string.format('v:lua.VimBeGoodNewLinesTrack("%s")', key)
+        local rhs = string.format('v:lua.VimBeBetterNewLinesTrack("%s")', key)
 
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
     end

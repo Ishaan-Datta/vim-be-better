@@ -1,5 +1,5 @@
-local GameUtils = require("vim-be-good.game-utils")
-local log = require("vim-be-good.log")
+local GameUtils = require("vim-be-better.game-utils")
+local log = require("vim-be-better.log")
 
 local instructions = {
     "delete the target line using structural navigation",
@@ -158,7 +158,7 @@ local function linesEqual(left, right)
     return true
 end
 
-function _G.VimBeGoodStructuralTrackMotion(key)
+function _G.VimBeBetterStructuralTrackMotion(key)
     if currentStructuralRound == nil then
         return key
     end
@@ -166,7 +166,7 @@ function _G.VimBeGoodStructuralTrackMotion(key)
     return currentStructuralRound:trackMotion(key)
 end
 
-function _G.VimBeGoodStructuralTrackKey(key)
+function _G.VimBeBetterStructuralTrackKey(key)
     if currentStructuralRound == nil then
         return key
     end
@@ -229,14 +229,14 @@ function Structural:attachKeyMaps()
 
     for idx = 1, #motionKeys do
         local key = motionKeys[idx]
-        local rhs = string.format('v:lua.VimBeGoodStructuralTrackMotion("%s")', key)
+        local rhs = string.format('v:lua.VimBeBetterStructuralTrackMotion("%s")', key)
 
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
     end
 
     for idx = 1, #trackedKeys do
         local key = trackedKeys[idx]
-        local rhs = string.format('v:lua.VimBeGoodStructuralTrackKey("%s")', key)
+        local rhs = string.format('v:lua.VimBeBetterStructuralTrackKey("%s")', key)
 
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
     end

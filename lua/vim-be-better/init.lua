@@ -1,7 +1,7 @@
-local WindowHandler = require("vim-be-good.window");
-local Menu = require("vim-be-good.menu");
-local GameRunner = require("vim-be-good.game-runner");
-local log = require("vim-be-good.log")
+local WindowHandler = require("vim-be-better.window");
+local Menu = require("vim-be-better.menu");
+local GameRunner = require("vim-be-better.game-runner");
+local log = require("vim-be-better.log")
 
 math.randomseed(os.time())
 
@@ -22,8 +22,8 @@ local function menu()
 
     local menu
     local gameRunner
-    local rowPadding = vim.g["vim_be_good_window_padding_row"] or 6
-    local colPadding = vim.g["vim_be_good_window_padding_col"] or 6
+    local rowPadding = vim.g["vim_be_better_window_padding_row"] or 6
+    local colPadding = vim.g["vim_be_better_window_padding_col"] or 6
     windowHandler = WindowHandler:new(rowPadding, colPadding)
     windowHandler:show()
 
@@ -99,5 +99,4 @@ return {
     menu = menu,
     onVimResize = onVimResize
 }
-
 

@@ -1,5 +1,5 @@
-local GameUtils = require("vim-be-good.game-utils")
-local log = require("vim-be-good.log")
+local GameUtils = require("vim-be-better.game-utils")
+local log = require("vim-be-better.log")
 
 local gameLineCount = 5
 
@@ -174,7 +174,7 @@ local function readSearchPattern()
     end
 end
 
-function _G.VimBeGoodSearchTrackSearch(key)
+function _G.VimBeBetterSearchTrackSearch(key)
     if currentSearchRound == nil then
         return key .. readSearchPattern() .. "\r"
     end
@@ -182,7 +182,7 @@ function _G.VimBeGoodSearchTrackSearch(key)
     return currentSearchRound:trackSearch(key)
 end
 
-function _G.VimBeGoodSearchTrackQuickSearch(key)
+function _G.VimBeBetterSearchTrackQuickSearch(key)
     if currentSearchRound == nil then
         return key
     end
@@ -190,7 +190,7 @@ function _G.VimBeGoodSearchTrackQuickSearch(key)
     return currentSearchRound:trackQuickSearch(key)
 end
 
-function _G.VimBeGoodSearchTrackKey(key)
+function _G.VimBeBetterSearchTrackKey(key)
     if currentSearchRound == nil then
         return key
     end
@@ -252,21 +252,21 @@ function Search:attachKeyMaps()
 
     for idx = 1, #searchKeys do
         local key = searchKeys[idx]
-        local rhs = string.format('v:lua.VimBeGoodSearchTrackSearch("%s")', key)
+        local rhs = string.format('v:lua.VimBeBetterSearchTrackSearch("%s")', key)
 
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
     end
 
     for idx = 1, #quickSearchKeys do
         local key = quickSearchKeys[idx]
-        local rhs = string.format('v:lua.VimBeGoodSearchTrackQuickSearch("%s")', key)
+        local rhs = string.format('v:lua.VimBeBetterSearchTrackQuickSearch("%s")', key)
 
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
     end
 
     for idx = 1, #trackedKeys do
         local key = trackedKeys[idx]
-        local rhs = string.format('v:lua.VimBeGoodSearchTrackKey("%s")', key)
+        local rhs = string.format('v:lua.VimBeBetterSearchTrackKey("%s")', key)
 
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
     end

@@ -1,5 +1,5 @@
-local GameUtils = require("vim-be-good.game-utils")
-local log = require("vim-be-good.log")
+local GameUtils = require("vim-be-better.game-utils")
+local log = require("vim-be-better.log")
 
 local instructions = {
     "delete the target line using window scroll/navigation",
@@ -165,7 +165,7 @@ local function roundFactories(height)
     }
 end
 
-function _G.VimBeGoodWindowScrollsTrackMotion(key)
+function _G.VimBeBetterWindowScrollsTrackMotion(key)
     if currentWindowScrollsRound == nil then
         return keyReturn(key)
     end
@@ -173,7 +173,7 @@ function _G.VimBeGoodWindowScrollsTrackMotion(key)
     return currentWindowScrollsRound:trackMotion(key)
 end
 
-function _G.VimBeGoodWindowScrollsTrackKey(key)
+function _G.VimBeBetterWindowScrollsTrackKey(key)
     if currentWindowScrollsRound == nil then
         return key
     end
@@ -263,14 +263,14 @@ function WindowScrolls:attachKeyMaps()
 
     for idx = 1, #motionKeys do
         local key = motionKeys[idx]
-        local rhs = string.format('v:lua.VimBeGoodWindowScrollsTrackMotion("%s")', mapArgForKey(key))
+        local rhs = string.format('v:lua.VimBeBetterWindowScrollsTrackMotion("%s")', mapArgForKey(key))
 
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
     end
 
     for idx = 1, #trackedKeys do
         local key = trackedKeys[idx]
-        local rhs = string.format('v:lua.VimBeGoodWindowScrollsTrackKey("%s")', key)
+        local rhs = string.format('v:lua.VimBeBetterWindowScrollsTrackKey("%s")', key)
 
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
     end
