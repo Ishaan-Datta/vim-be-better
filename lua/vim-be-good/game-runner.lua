@@ -80,8 +80,17 @@ local games = {
 }
 
 local runningId = 0
+local failureContinueRunner = nil
 
 local GameRunner = {}
+
+function _G.VimBeGoodContinueAfterFailure()
+    if failureContinueRunner == nil then
+        return ""
+    end
+
+    return failureContinueRunner:continueAfterFailure()
+end
 
 local function stopInsertMode()
     pcall(vim.cmd, "stopinsert")
@@ -294,22 +303,65 @@ function GameRunner:endRound(success, reason)
         self.window.buffer:setInstructions({})
         self.window.buffer:render({
             string.format("Round failed: %s", reason or "time expired"),
-            "Next round starting...",
+            "Press Enter for the next round",
         })
 
-        vim.defer_fn(function()
-            if self.state ~= states.gameEnd and self.window:isValid() then
-                self:run()
-            end
-        end, 2500)
+        self:waitForFailureContinue()
         return
     end
 
     vim.schedule_wrap(function() self:run() end)()
 end
 
+function GameRunner:clearFailureContinueMap()
+    if failureContinueRunner == self then
+        failureContinueRunner = nil
+    end
+
+    self.awaitingFailureContinue = false
+
+    if self.window == nil or self.window.buffer == nil then
+        return
+    end
+
+    local bufnr = self.window.buffer.bufh
+
+    if bufnr == 0 or not vim.api.nvim_buf_is_valid(bufnr) then
+        return
+    end
+
+    pcall(vim.api.nvim_buf_del_keymap, bufnr, "n", "<CR>")
+end
+
+function GameRunner:waitForFailureContinue()
+    self:clearFailureContinueMap()
+    self.awaitingFailureContinue = true
+    failureContinueRunner = self
+
+    local bufnr = self.window.buffer.bufh
+    vim.api.nvim_buf_set_keymap(bufnr, "n", "<CR>", "v:lua.VimBeGoodContinueAfterFailure()", { expr = true, noremap = true, silent = true })
+end
+
+function GameRunner:continueAfterFailure()
+    if not self.awaitingFailureContinue then
+        return ""
+    end
+
+    self:clearFailureContinueMap()
+
+    vim.schedule(function()
+        if self.state ~= states.gameEnd and self.window:isValid() then
+            self:run()
+        end
+    end)
+
+    return ""
+end
+
 function GameRunner:close()
     log.info("GameRunner:close()", debug.traceback())
+    self:clearFailureContinueMap()
+
     if self.round and self.round.cleanup then
         self.round:cleanup()
     end
@@ -351,6 +403,8 @@ function GameRunner:renderEndGame()
 end
 
 function GameRunner:endGame()
+    self:clearFailureContinueMap()
+
     local lines = self:renderEndGame()
     self.state = states.gameEnd
     self.window.buffer:setInstructions({})
@@ -358,6 +412,8 @@ function GameRunner:endGame()
 end
 
 function GameRunner:run()
+    self:clearFailureContinueMap()
+
     local idx = math.random(1, #self.rounds)
     self.round = self.rounds[idx]
 
