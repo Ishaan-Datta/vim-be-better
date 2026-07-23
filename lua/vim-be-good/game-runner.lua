@@ -11,6 +11,7 @@ local NewLinesRound = require("vim-be-good.games.new-lines");
 local FindTillRound = require("vim-be-good.games.find-till");
 local SearchRound = require("vim-be-good.games.search");
 local SmallEditsRound = require("vim-be-good.games.small-edits");
+local StructuralRound = require("vim-be-good.games.structural");
 local log = require("vim-be-good.log");
 local statistics = require("vim-be-good.statistics");
 
@@ -66,6 +67,10 @@ local games = {
 
     ["small-edits"] = function(difficulty, window)
         return SmallEditsRound:new(difficulty, window)
+    end,
+
+    structural = function(difficulty, window)
+        return StructuralRound:new(difficulty, window)
     end,
 }
 

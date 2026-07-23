@@ -18,6 +18,7 @@ local games = {
     "find-till",
     "search",
     "small-edits",
+    "structural",
     "random",
 }
 
