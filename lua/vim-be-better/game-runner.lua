@@ -4,6 +4,8 @@ local GameUtils = require("vim-be-better.game-utils");
 local RelativeRound = require("vim-be-better.games.relative");
 local WordRound = require("vim-be-better.games.words");
 local CiRound = require("vim-be-better.games.ci");
+local QuotesRound = require("vim-be-better.games.quotes");
+local TextObjectsRound = require("vim-be-better.games.text-objects");
 local HjklRound = require("vim-be-better.games.hjkl");
 local WhackAMoleRound = require("vim-be-better.games.whackamole");
 local LineEndsRound = require("vim-be-better.games.line-ends");
@@ -32,6 +34,14 @@ local states = {
 local games = {
     ["ci{"] = function(difficulty, window)
         return CiRound:new(difficulty, window)
+    end,
+
+    ["ci\""] = function(difficulty, window)
+        return QuotesRound:new(difficulty, window)
+    end,
+
+    ["text-objects"] = function(difficulty, window)
+        return TextObjectsRound:new(difficulty, window)
     end,
 
     relative = function(difficulty, window)

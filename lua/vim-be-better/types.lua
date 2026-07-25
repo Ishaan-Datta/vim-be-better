@@ -10,6 +10,8 @@ local difficulty = {
 local games = {
     "words",
     "ci{",
+    "ci\"",
+    "text-objects",
     "relative",
     "hjkl",
     "whackamole",
