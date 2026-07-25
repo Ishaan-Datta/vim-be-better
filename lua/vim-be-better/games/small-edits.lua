@@ -5,11 +5,11 @@ local gameLineCount = 5
 
 local instructions = {
     "make the requested small edit efficiently",
-    "use s, x, r<char>, <C-a>, or <C-x>",
+    "use s, x, or r<char>",
 }
 
 local replaceKeys = { "r" }
-local trackedKeys = { "s", "x", "<C-a>", "<C-x>", "i", "a", "I", "A", "c", "d", "<Del>", "<BS>", "h", "j", "k", "l", "w", "e", "b", "W", "E", "B", "0", "^", "$", "<Left>", "<Right>", "<Up>", "<Down>" }
+local trackedKeys = { "s", "x", "i", "a", "I", "A", "c", "d", "<Del>", "<BS>", "h", "j", "k", "l", "w", "e", "b", "W", "E", "B", "0", "^", "$", "<Left>", "<Right>", "<Up>", "<Down>" }
 local currentSmallEditsRound = nil
 
 local rounds = {
@@ -52,20 +52,6 @@ local rounds = {
         expected = "status done now",
         cursorCol = 7,
     },
-    {
-        description = "increment 8 with <C-a>",
-        command = "<C-a>",
-        line = "version 8 ready",
-        expected = "version 9 ready",
-        cursorCol = 0,
-    },
-    {
-        description = "decrement 8 with <C-x>",
-        command = "<C-x>",
-        line = "version 8 ready",
-        expected = "version 7 ready",
-        cursorCol = 0,
-    },
 }
 
 local function commandForRound(round)
@@ -94,28 +80,10 @@ local function replaceAt(line, cursorCol, text)
 end
 
 local function keyReturn(key)
-    if key == "ctrl-a" then
-        key = "<C-a>"
-    elseif key == "ctrl-x" then
-        key = "<C-x>"
-    end
-
-    if key == "<C-a>" or key == "<C-x>" then
-        return vim.api.nvim_replace_termcodes(key, true, false, true)
-    end
-
     return key
 end
 
 local function normalizeKey(key)
-    if key == "ctrl-a" or key == "\001" then
-        return "<C-a>"
-    end
-
-    if key == "ctrl-x" or key == "\024" then
-        return "<C-x>"
-    end
-
     return key
 end
 
@@ -152,7 +120,7 @@ function SmallEdits:getInstructions()
     if currentSmallEditsRound ~= nil and currentSmallEditsRound.config ~= nil then
         local roundInstructions = {
             currentSmallEditsRound.config.description,
-            "use s, x, r<char>, <C-a>, or <C-x>",
+            "use s, x, or r<char>",
         }
 
         if currentSmallEditsRound.difficulty == "easy" then
@@ -202,15 +170,7 @@ function SmallEdits:attachKeyMaps()
 
     for idx = 1, #trackedKeys do
         local key = trackedKeys[idx]
-        local mapKey = key
-
-        if key == "<C-a>" then
-            mapKey = "ctrl-a"
-        elseif key == "<C-x>" then
-            mapKey = "ctrl-x"
-        end
-
-        local rhs = string.format('v:lua.VimBeBetterSmallEditsTrackKey("%s")', mapKey)
+        local rhs = string.format('v:lua.VimBeBetterSmallEditsTrackKey("%s")', key)
 
         vim.api.nvim_buf_set_keymap(bufnr, "n", key, rhs, { expr = true, noremap = true, silent = true })
     end
@@ -270,10 +230,6 @@ function SmallEdits:failureReason(key)
 
     if key == expected then
         return nil
-    end
-
-    if (key == "<C-a>" or key == "<C-x>") and (expected == "<C-a>" or expected == "<C-x>") then
-        return string.format("Wrong number direction. Use %s.", expectedCommand)
     end
 
     if key == "s" and expected == "r" then
