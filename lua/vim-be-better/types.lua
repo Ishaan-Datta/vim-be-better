@@ -22,6 +22,7 @@ local games = {
     "small-edits",
     "structural",
     "window-scrolls",
+    "hybrid-motions",
     "random",
 }
 

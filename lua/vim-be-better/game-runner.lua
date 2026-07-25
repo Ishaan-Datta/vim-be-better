@@ -15,6 +15,7 @@ local SearchRound = require("vim-be-better.games.search");
 local SmallEditsRound = require("vim-be-better.games.small-edits");
 local StructuralRound = require("vim-be-better.games.structural");
 local WindowScrollsRound = require("vim-be-better.games.window-scrolls");
+local HybridMotionsRound = require("vim-be-better.games.hybrid-motions");
 local log = require("vim-be-better.log");
 local statistics = require("vim-be-better.statistics");
 
@@ -86,6 +87,10 @@ local games = {
 
     ["window-scrolls"] = function(difficulty, window)
         return WindowScrollsRound:new(difficulty, window)
+    end,
+
+    ["hybrid-motions"] = function(difficulty, window)
+        return HybridMotionsRound:new(difficulty, window)
     end,
 }
 
@@ -434,7 +439,14 @@ function GameRunner:run()
         "Round %d / %d", self.currentRound, self.config.roundCount))
 
     if roundConfig.canEndRound then
-        self.round:setEndRoundCallback(function(reason) self:endRound(false, reason or "mis-input") end)
+        self.round:setEndRoundCallback(function(success, reason)
+            if type(success) == "boolean" then
+                self:endRound(success, reason)
+                return
+            end
+
+            self:endRound(false, success or "mis-input")
+        end)
     end
     self.window.buffer:setInstructions(self.round.getInstructions())
     local lines, cursorLine, cursorCol = self.round:render()
