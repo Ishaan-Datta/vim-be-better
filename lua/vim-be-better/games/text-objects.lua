@@ -219,9 +219,15 @@ end
 
 function TextObjectsRound.getInstructions()
     if currentTextObjectsRound ~= nil and currentTextObjectsRound.config ~= nil then
-        return {
+        local roundInstructions = {
             currentTextObjectsRound.config.description,
         }
+
+        if currentTextObjectsRound.difficulty == "easy" then
+            table.insert(roundInstructions, string.format("use %s", currentTextObjectsRound:expectedCommand()))
+        end
+
+        return roundInstructions
     end
 
     return instructions

@@ -152,10 +152,16 @@ end
 
 function FindTill:getInstructions()
     if currentFindTillRound ~= nil and currentFindTillRound.config ~= nil then
-        return {
+        local roundInstructions = {
             currentFindTillRound.config.description,
             "use f/F/t/T and ; for repeated searches, then x",
         }
+
+        if currentFindTillRound.difficulty == "easy" then
+            table.insert(roundInstructions, string.format("use %s", currentFindTillRound:expectedCommands()))
+        end
+
+        return roundInstructions
     end
 
     return instructions

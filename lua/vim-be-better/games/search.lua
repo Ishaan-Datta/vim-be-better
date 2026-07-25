@@ -213,10 +213,16 @@ end
 
 function Search:getInstructions()
     if currentSearchRound ~= nil and currentSearchRound.config ~= nil then
-        return {
+        local roundInstructions = {
             currentSearchRound.config.description,
             "use /, ?, *, # to search, n/N to repeat, then x",
         }
+
+        if currentSearchRound.difficulty == "easy" then
+            table.insert(roundInstructions, string.format("use %s", currentSearchRound:expectedCommands()))
+        end
+
+        return roundInstructions
     end
 
     return instructions

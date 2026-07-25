@@ -229,9 +229,15 @@ end
 
 function HybridMotions.getInstructions()
     if currentHybridMotionsRound ~= nil and currentHybridMotionsRound.config ~= nil then
-        return {
+        local roundInstructions = {
             currentHybridMotionsRound.config.description,
         }
+
+        if currentHybridMotionsRound.difficulty == "easy" then
+            table.insert(roundInstructions, string.format("use %s", currentHybridMotionsRound.config.command))
+        end
+
+        return roundInstructions
     end
 
     return instructions

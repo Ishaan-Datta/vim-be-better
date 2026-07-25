@@ -157,9 +157,15 @@ end
 
 function CiRound.getInstructions()
     if currentCiRound ~= nil and currentCiRound.config ~= nil then
-        return {
+        local roundInstructions = {
             currentCiRound.config.description,
         }
+
+        if currentCiRound.difficulty == "easy" then
+            table.insert(roundInstructions, string.format("use %s", currentCiRound:expectedCommand()))
+        end
+
+        return roundInstructions
     end
 
     return instructions

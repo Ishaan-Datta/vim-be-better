@@ -143,9 +143,15 @@ end
 
 function QuotesRound.getInstructions()
     if currentQuotesRound ~= nil and currentQuotesRound.config ~= nil then
-        return {
+        local roundInstructions = {
             currentQuotesRound.config.description,
         }
+
+        if currentQuotesRound.difficulty == "easy" then
+            table.insert(roundInstructions, string.format("use %s", currentQuotesRound:expectedCommand()))
+        end
+
+        return roundInstructions
     end
 
     return instructions

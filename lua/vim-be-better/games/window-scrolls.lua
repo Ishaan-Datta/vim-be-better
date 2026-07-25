@@ -222,6 +222,22 @@ function WindowScrolls:new(difficulty, window)
 end
 
 function WindowScrolls.getInstructions()
+    if currentWindowScrollsRound ~= nil and currentWindowScrollsRound.config ~= nil then
+        local roundInstructions = {
+            "delete the target line using window scroll/navigation",
+            "choose the efficient window movement, then delete the line",
+        }
+
+        if currentWindowScrollsRound.difficulty == "easy" then
+            table.insert(
+                roundInstructions,
+                string.format("use %s", commandLabel(currentWindowScrollsRound.config.command))
+            )
+        end
+
+        return roundInstructions
+    end
+
     return instructions
 end
 

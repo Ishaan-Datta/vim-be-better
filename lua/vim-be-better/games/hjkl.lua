@@ -2,12 +2,9 @@ local GameUtils = require("vim-be-better.game-utils")
 local log = require("vim-be-better.log")
 
 local boardSizeOptions = {
-    noob = 3,
-    easy = 5,
+    easy = 3,
     medium = 7,
-    hard = 8,
-    nightmare = 9,
-    tpope = 10
+    hard = 10,
 }
 
 local instructions = {
@@ -101,4 +98,3 @@ function HjklRound:name()
 end
 
 return HjklRound
-

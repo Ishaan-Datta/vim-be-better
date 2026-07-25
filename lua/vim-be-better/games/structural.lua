@@ -189,10 +189,16 @@ end
 
 function Structural:getInstructions()
     if currentStructuralRound ~= nil and currentStructuralRound.config ~= nil then
-        return {
+        local roundInstructions = {
             currentStructuralRound.config.description,
             "use }/{, )/(, ]] / [[, or %, then dd",
         }
+
+        if currentStructuralRound.difficulty == "easy" then
+            table.insert(roundInstructions, string.format("use %s", currentStructuralRound:expectedCommands()))
+        end
+
+        return roundInstructions
     end
 
     return instructions

@@ -150,10 +150,16 @@ end
 
 function SmallEdits:getInstructions()
     if currentSmallEditsRound ~= nil and currentSmallEditsRound.config ~= nil then
-        return {
+        local roundInstructions = {
             currentSmallEditsRound.config.description,
             "use s, x, r<char>, <C-a>, or <C-x>",
         }
+
+        if currentSmallEditsRound.difficulty == "easy" then
+            table.insert(roundInstructions, string.format("use %s", currentSmallEditsRound:expectedCommand()))
+        end
+
+        return roundInstructions
     end
 
     return instructions

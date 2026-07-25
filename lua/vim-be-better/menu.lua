@@ -14,7 +14,6 @@ local gameHeader = {
 local difficultyHeader = {
     "",
     "Select a Difficulty (delete from the list to select)",
-    "Noob difficulty is endless so it must be quit with :q",
     "----------------------------------------------------",
 }
 
@@ -43,8 +42,7 @@ function Menu:new(window, onResults)
         buffer = window.buffer,
         onResults = onResults,
 
-        -- easy
-        difficulty = types.difficulty[2],
+        difficulty = types.difficulty[1],
 
         -- relative
         game = types.games[1],

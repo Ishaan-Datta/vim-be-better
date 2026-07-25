@@ -2,12 +2,9 @@ local GameUtils = require("vim-be-better.game-utils")
 local log = require("vim-be-better.log")
 
 local randomOffset = {
-    noob = 10,
-    easy = 12,
+    easy = 10,
     medium = 14,
-    hard = 16,
-    nightmare = 18,
-    tpope = 20,
+    hard = 20,
 }
 
 local instructions = {
@@ -78,4 +75,3 @@ function RelativeRound:name()
 end
 
 return RelativeRound
-

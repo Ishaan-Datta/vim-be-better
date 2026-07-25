@@ -155,10 +155,16 @@ end
 
 function Words:getInstructions()
     if currentWordsRound ~= nil and currentWordsRound.config ~= nil then
-        return {
+        local roundInstructions = {
             string.format('delete target: "%s"', currentWordsRound.config.target),
             "use w/e/b for words and W/E/B for WORDS with punctuation",
         }
+
+        if currentWordsRound.difficulty == "easy" then
+            table.insert(roundInstructions, string.format("use %s", commandsForSteps(currentWordsRound.config.steps)))
+        end
+
+        return roundInstructions
     end
 
     return instructions
