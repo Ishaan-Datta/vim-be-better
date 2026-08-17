@@ -4,7 +4,7 @@ local difficulty = {
     "hard",
 }
 
-local games = {
+local practiceGames = {
     "words",
     "ci{",
     "ci\"",
@@ -20,10 +20,16 @@ local games = {
     "structural",
     "window-scrolls",
     "hybrid-motions",
-    "random",
 }
+
+local games = { "daily practice" }
+for _, game in ipairs(practiceGames) do
+    table.insert(games, game)
+end
+table.insert(games, "random")
 
 return {
     difficulty = difficulty,
-    games = games
+    games = games,
+    practiceGames = practiceGames,
 }

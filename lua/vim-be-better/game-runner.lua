@@ -119,6 +119,7 @@ end
 -- games table, difficulty string
 function GameRunner:new(selectedGames, difficulty, window, onFinished)
     log.info("New", difficulty)
+    local dailyPractice = selectedGames[1] == "daily practice"
     local config = {
         difficulty = difficulty,
         roundCount = GameUtils.getRoundCount(difficulty),
@@ -127,12 +128,17 @@ function GameRunner:new(selectedGames, difficulty, window, onFinished)
     local rounds = {}
     log.info("GameRunner:new", vim.inspect(selectedGames))
 
-    if selectedGames[1] == "random" then
+    if dailyPractice or selectedGames[1] == "random" then
         selectedGames = {}
-        for idx = 1, #types.games - 1 do
-            table.insert(selectedGames, types.games[idx])
+        for idx = 1, #types.practiceGames do
+            table.insert(selectedGames, types.practiceGames[idx])
         end
-        log.info("GameRunner:new - random selected", vim.inspect(selectedGames))
+    end
+
+    if dailyPractice then
+        config.roundCount = #selectedGames * 5
+        config.roundsPerGame = 5
+        log.info("GameRunner:new - daily practice selected", vim.inspect(selectedGames))
     end
 
     for idx = 1, #selectedGames do
@@ -429,7 +435,12 @@ end
 function GameRunner:run()
     self:clearFailureContinueMap()
 
-    local idx = math.random(1, #self.rounds)
+    local idx
+    if self.config.roundsPerGame then
+        idx = math.floor((self.currentRound - 1) / self.config.roundsPerGame) + 1
+    else
+        idx = math.random(1, #self.rounds)
+    end
     self.round = self.rounds[idx]
 
     local roundConfig = self.round:getConfig()
