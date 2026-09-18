@@ -36,13 +36,14 @@ local function commandsForSteps(steps)
     return table.concat(commands, " then ")
 end
 
-local function sentenceRound(line, expected, target, steps)
+local function sentenceRound(line, expected, target, steps, hint)
     return {
         line = line,
         expected = expected,
         target = target,
         cursorCol = string.find(line, target, 1, true) - 1,
         steps = steps,
+        hint = hint,
     }
 end
 
@@ -55,6 +56,7 @@ local rounds = {
         line = "aar bar car dar ear",
         expected = "aar bar car ear",
         target = "dar",
+        hint = "move three words with `3w`, then delete through the word with `dw`",
         cursorCol = 0,
         steps = {
             { mode = "normal", key = "w", count = 3 },
@@ -63,11 +65,12 @@ local rounds = {
     },
     sentenceRound("alpha beta gamma delta", "alpha  gamma delta", "beta", {
         { mode = "operator", key = "e" },
-    }),
+    }, "delete to the end of the word with `de`"),
     {
         line = "red blue green gold",
         expected = "red green gold",
         target = "blue",
+        hint = "delete backward to the start of blue with `db`",
         cursorCol = findCol("red blue green gold", "green"),
         steps = {
             { mode = "operator", key = "b" },
@@ -77,6 +80,7 @@ local rounds = {
         line = "Read docs quickly. Fix api.v1.handlers today.",
         expected = "Read docs quickly. Fix today.",
         target = "api.v1.handlers",
+        hint = "move by four WORDS with `4W`, then delete the WORD with `dW`",
         cursorCol = 0,
         steps = {
             { mode = "normal", key = "W", count = 4 },
@@ -85,11 +89,12 @@ local rounds = {
     },
     sentenceRound("Patch config.loader.now before lunch.", "Patch  before lunch.", "config.loader.now", {
         { mode = "operator", key = "E" },
-    }),
+    }, "delete to the end of the WORD with `dE`"),
     {
         line = "Ship the search.index.v2 change now.",
         expected = "Ship the change now.",
         target = "search.index.v2",
+        hint = "delete backward to the start of the WORD with `dB`",
         cursorCol = findCol("Ship the search.index.v2 change now.", "change"),
         steps = {
             { mode = "operator", key = "B" },
@@ -99,6 +104,7 @@ local rounds = {
         line = "one two three four five",
         expected = "one two four five",
         target = "three",
+        hint = "delete backward to the start of three with `db`",
         cursorCol = findCol("one two three four five", "four"),
         steps = {
             { mode = "operator", key = "b" },
@@ -108,6 +114,7 @@ local rounds = {
         line = "Open main.test.case when ready.",
         expected = "Open when ready.",
         target = "main.test.case",
+        hint = "delete backward to the start of the WORD with `dB`",
         cursorCol = findCol("Open main.test.case when ready.", "when"),
         steps = {
             { mode = "operator", key = "B" },
@@ -117,6 +124,7 @@ local rounds = {
         line = "tiny medium gigantic small",
         expected = "tiny medium  small",
         target = "gigantic",
+        hint = "delete to the end of gigantic with `de`",
         cursorCol = findCol("tiny medium gigantic small", "gigantic"),
         steps = {
             { mode = "operator", key = "e" },
@@ -126,6 +134,7 @@ local rounds = {
         line = "Review cache.key.miss after deploy.",
         expected = "Review  after deploy.",
         target = "cache.key.miss",
+        hint = "delete to the end of the WORD with `dE`",
         cursorCol = findCol("Review cache.key.miss after deploy.", "cache.key.miss"),
         steps = {
             { mode = "operator", key = "E" },
@@ -177,6 +186,8 @@ function Words:getConfig()
 
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
+        description = string.format('delete target: "%s"', round.target),
+        hint = round.hint,
         line = round.line,
         expected = round.expected,
         target = round.target,

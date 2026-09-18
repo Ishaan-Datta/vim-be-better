@@ -98,6 +98,20 @@ function HjklRound:getConfig()
     log.info("getConfig", self.difficulty, GameUtils.difficultyToTime[self.difficulty])
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
+        description = "remove the x",
+        hint = function()
+            local commands = self:movementCommands()
+
+            if #commands == 2 then
+                return string.format(
+                    "move with `%s` and `%s` in either order, then delete x with `x`",
+                    commands[1],
+                    commands[2]
+                )
+            end
+
+            return string.format("move directly to x with `%s`, then delete it with `x`", commands[1])
+        end,
         canEndRound = true,
     }
     self.remainingVertical = nil

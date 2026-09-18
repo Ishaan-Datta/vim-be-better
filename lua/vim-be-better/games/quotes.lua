@@ -90,6 +90,10 @@ for quoteIdx = 1, #quoteTextObjects do
             round.line = "value = " .. round.object .. "foo" .. round.object .. ";"
             round.expected = operator == "c" and lineWithText(round, replacement) or lineWithText(round, "")
             round.description = descriptionForRound(round)
+            local command = round.operator .. round.scope .. round.object
+            round.hint = round.operator == "c"
+                and string.format("use `%s`, then type `%s`", command, replacement)
+                or string.format("use `%s`", command)
 
             table.insert(rounds, round)
         end
@@ -163,6 +167,7 @@ function QuotesRound:getConfig()
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
         description = round.description,
+        hint = round.hint,
         operator = round.operator,
         scope = round.scope,
         object = round.object,

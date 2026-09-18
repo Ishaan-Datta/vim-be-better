@@ -84,6 +84,7 @@ local function wordRound(scope, object, name, line, expectedDelete, expectedChan
             description = description .. " to " .. replacement
         end
 
+        local command = operator .. scope .. object
         table.insert(rounds, {
             operator = operator,
             scope = scope,
@@ -96,6 +97,9 @@ local function wordRound(scope, object, name, line, expectedDelete, expectedChan
                 { "", "", "", "", expectedChange },
             },
             description = description,
+            hint = operator == "c"
+                and string.format("use `%s`, then type `%s`", command, replacement)
+                or string.format("use `%s`", command),
             cursorLine = 5,
             cursorCol = 7,
         })
@@ -128,6 +132,7 @@ local function paragraphRound(scope)
             description = description .. " to " .. replacement
         end
 
+        local command = operator .. scope .. "p"
         table.insert(rounds, {
             operator = operator,
             scope = scope,
@@ -138,6 +143,9 @@ local function paragraphRound(scope)
             expected = expected,
             partials = partials,
             description = description,
+            hint = operator == "c"
+                and string.format("use `%s`, then type `%s`", command, replacement)
+                or string.format("use `%s`", command),
             cursorLine = 2,
             cursorCol = 7,
         })
@@ -239,6 +247,7 @@ function TextObjectsRound:getConfig()
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
         description = round.description,
+        hint = round.hint,
         operator = round.operator,
         scope = round.scope,
         object = round.object,

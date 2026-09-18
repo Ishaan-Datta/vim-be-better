@@ -136,6 +136,7 @@ local function makeRound(command, cursorLine, topLine, targetLine, lineCount)
 
     return {
         command = command,
+        hint = string.format("press `%s`, then delete the target line with `dd`", command),
         lines = lines,
         expected = expectedLines(lines, targetLine),
         cursorLine = cursorLine,
@@ -248,6 +249,8 @@ function WindowScrolls:getConfig()
 
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
+        description = "delete the target line using window scroll/navigation",
+        hint = round.hint,
         command = round.command,
         lines = round.lines,
         expected = round.expected,

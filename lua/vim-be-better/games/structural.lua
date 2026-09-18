@@ -12,7 +12,8 @@ local currentStructuralRound = nil
 
 local rounds = {
     {
-        description = "delete the blank paragraph separator below with } then dd",
+        description = "delete the blank paragraph separator below",
+        hint = "press `}` to reach the next paragraph, then delete the line with `dd`",
         lines = {
             "Intro paragraph.",
             "",
@@ -29,7 +30,8 @@ local rounds = {
         steps = { { key = "}" } },
     },
     {
-        description = "delete the blank paragraph separator above with { then dd",
+        description = "delete the blank paragraph separator above",
+        hint = "press `{` to reach the previous paragraph, then delete the line with `dd`",
         lines = {
             "Previous paragraph starts here.",
             "More text follows.",
@@ -46,7 +48,8 @@ local rounds = {
         steps = { { key = "{" } },
     },
     {
-        description = "delete the next sentence line with ) then dd",
+        description = "delete the next sentence line",
+        hint = "press `)` to reach the next sentence, then delete the line with `dd`",
         lines = {
             "First sentence.",
             "Target sentence.",
@@ -61,7 +64,8 @@ local rounds = {
         steps = { { key = ")" } },
     },
     {
-        description = "delete the previous sentence line with ( then dd",
+        description = "delete the previous sentence line",
+        hint = "press `(` to reach the previous sentence, then delete the line with `dd`",
         lines = {
             "First sentence.",
             "Target sentence.",
@@ -76,7 +80,8 @@ local rounds = {
         steps = { { key = "(" } },
     },
     {
-        description = "delete the next section header with ]] then dd",
+        description = "delete the next section header",
+        hint = "press `]]` to reach the next section, then delete the line with `dd`",
         lines = {
             "preamble",
             ".SH Target Section",
@@ -93,7 +98,8 @@ local rounds = {
         steps = { { key = "]]" } },
     },
     {
-        description = "delete the previous section header with [[ then dd",
+        description = "delete the previous section header",
+        hint = "press `[[` to reach the previous section, then delete the line with `dd`",
         lines = {
             ".SH Earlier Section",
             "body",
@@ -110,7 +116,8 @@ local rounds = {
         steps = { { key = "[[" } },
     },
     {
-        description = "delete the matching brace line with % then dd",
+        description = "delete the matching brace line",
+        hint = "press `%` to reach the matching brace, then delete the line with `dd`",
         lines = {
             "if (ready) {",
             "  return ok",
@@ -210,6 +217,7 @@ function Structural:getConfig()
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
         description = round.description,
+        hint = round.hint,
         lines = round.lines,
         expected = round.expected,
         cursorLine = round.cursorLine,

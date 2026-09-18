@@ -114,6 +114,13 @@ function Buffer:setInstructions(lines)
     self.instructions = lines
 end
 
+function Buffer:updateInstruction(idx, line)
+    self.instructions[idx] = line
+    local startOffset = self.debugLineStr ~= nil and 1 or 0
+    local lineIdx = startOffset + idx - 1
+    vim.api.nvim_buf_set_lines(self.bufh, lineIdx, lineIdx + 1, false, { line })
+end
+
 function Buffer:clearGameLines()
     local startOffset = table.getn(self.instructions) + 1
     local len = table.getn(self.lastRendered)

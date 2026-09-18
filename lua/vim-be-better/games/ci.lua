@@ -104,6 +104,10 @@ for bracketIdx = 1, #bracketTextObjects do
             round.line = "value = " .. round.open .. "foo" .. round.close .. ";"
             round.expected = operator == "c" and lineWithText(round, replacement) or lineWithText(round, "")
             round.description = descriptionForRound(round)
+            local command = round.operator .. round.scope .. round.object
+            round.hint = round.operator == "c"
+                and string.format("use `%s`, then type `%s`", command, replacement)
+                or string.format("use `%s`", command)
 
             table.insert(rounds, round)
         end
@@ -177,6 +181,7 @@ function CiRound:getConfig()
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
         description = round.description,
+        hint = round.hint,
         operator = round.operator,
         scope = round.scope,
         object = round.object,

@@ -14,14 +14,16 @@ local currentSmallEditsRound = nil
 
 local rounds = {
     {
-        description = 'delete "z" with x',
+        description = 'delete "z"',
+        hint = "press `x` to delete the character under the cursor",
         command = "x",
         line = "remove z now",
         expected = "remove  now",
         cursorCol = 7,
     },
     {
-        description = 'replace "." with ";" using r;',
+        description = 'replace "." with ";"',
+        hint = "press `r;` to replace the character under the cursor",
         command = "r",
         replaceChar = ";",
         line = "return status.",
@@ -29,7 +31,8 @@ local rounds = {
         cursorCol = 13,
     },
     {
-        description = 'replace "x" with "Z" using rZ',
+        description = 'replace "x" with "Z"',
+        hint = "press `rZ` to replace the character under the cursor",
         command = "r",
         replaceChar = "Z",
         line = "mark x done",
@@ -37,7 +40,8 @@ local rounds = {
         cursorCol = 5,
     },
     {
-        description = 'replace "x" with "total" using s',
+        description = 'replace "x" with "total"',
+        hint = "press `s`, then type `total`",
         command = "s",
         insertText = "total",
         line = "let x = value",
@@ -45,7 +49,8 @@ local rounds = {
         cursorCol = 4,
     },
     {
-        description = 'replace "?" with "done" using s',
+        description = 'replace "?" with "done"',
+        hint = "press `s`, then type `done`",
         command = "s",
         insertText = "done",
         line = "status ? now",
@@ -139,6 +144,7 @@ function SmallEdits:getConfig()
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
         description = round.description,
+        hint = round.hint,
         command = round.command,
         replaceChar = round.replaceChar,
         insertText = round.insertText,

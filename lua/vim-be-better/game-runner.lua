@@ -95,6 +95,7 @@ local games = {
 }
 
 local runningId = 0
+local runnerId = 0
 local failureContinueRunner = nil
 
 local GameRunner = {}
@@ -145,6 +146,7 @@ function GameRunner:new(selectedGames, difficulty, window, onFinished)
         table.insert(rounds, getGame(selectedGames[idx], difficulty, window))
     end
 
+    runnerId = runnerId + 1
     local gameRunner = {
         currentRound = 1,
         rounds = rounds,
@@ -157,7 +159,8 @@ function GameRunner:new(selectedGames, difficulty, window, onFinished)
             timings = {},
             games = {},
         },
-        state = states.playing
+        state = states.playing,
+        hintNamespace = vim.api.nvim_create_namespace("vim-be-better-hint-" .. runnerId),
     }
 
     self.__index = self
@@ -183,6 +186,23 @@ function GameRunner:new(selectedGames, difficulty, window, onFinished)
     game.onChange = onChange
     window.buffer:onChange(onChange)
     return game
+end
+
+function GameRunner:stopHintInputTracking()
+    if self.hintNamespace ~= nil then
+        vim.on_key(nil, self.hintNamespace)
+    end
+end
+
+function GameRunner:startHintInputTracking()
+    self.receivedRoundInput = false
+    local bufnr = self.window.buffer.bufh
+
+    vim.on_key(function()
+        if self.running and vim.api.nvim_get_current_buf() == bufnr then
+            self.receivedRoundInput = true
+        end
+    end, self.hintNamespace)
 end
 
 function GameRunner:countdown(count, cb)
@@ -282,6 +302,7 @@ function GameRunner:endRound(success, reason)
     stopInsertMode()
 
     self.running = false
+    self:stopHintInputTracking()
     runningId = runningId + 1
 
     if self.round.cleanup then
@@ -382,6 +403,9 @@ end
 function GameRunner:close()
     log.info("GameRunner:close()", debug.traceback())
     self:clearFailureContinueMap()
+    self:stopHintInputTracking()
+    self.running = false
+    runningId = runningId + 1
 
     if self.round and self.round.cleanup then
         self.round:cleanup()
@@ -425,6 +449,7 @@ end
 
 function GameRunner:endGame()
     self:clearFailureContinueMap()
+    self:stopHintInputTracking()
 
     local lines = self:renderEndGame()
     self.state = states.gameEnd
@@ -459,16 +484,16 @@ function GameRunner:run()
             self:endRound(false, success or "mis-input")
         end)
     end
-    self.window.buffer:setInstructions(self.round.getInstructions())
+    self.window.buffer:setInstructions({ roundConfig.description, "" })
     local lines, cursorLine, cursorCol = self.round:render()
     self.window.buffer:render(lines)
 
     cursorLine = cursorLine or 0
     cursorCol = cursorCol or 0
 
-    local instuctionLen = #self.round.getInstructions()
+    local instructionLen = #self.window.buffer.instructions
     local curRoundLineLen = 1
-    cursorLine = cursorLine + curRoundLineLen + instuctionLen
+    cursorLine = cursorLine + curRoundLineLen + instructionLen
 
     log.info("Setting current line to", cursorLine, cursorCol)
     if cursorLine > 0 and not roundConfig.noCursor then
@@ -484,6 +509,26 @@ function GameRunner:run()
     runningId = runningId + 1
     local currentId = runningId
     self.running = true
+    self:startHintInputTracking()
+
+    vim.defer_fn(function()
+        if currentId ~= runningId or not self.running or self.receivedRoundInput then
+            return
+        end
+
+        if self.state == states.gameEnd or not self.window:isValid() then
+            return
+        end
+
+        local hint = roundConfig.hint
+        if type(hint) == "function" then
+            hint = hint()
+        end
+
+        if hint ~= nil and hint ~= "" then
+            self.window.buffer:updateInstruction(2, "Hint: " .. hint)
+        end
+    end, roundConfig.roundTime / 2)
 
     log.info("defer_fn", roundConfig.roundTime)
     vim.defer_fn(function()

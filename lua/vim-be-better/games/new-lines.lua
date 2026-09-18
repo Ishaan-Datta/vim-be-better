@@ -13,12 +13,12 @@ local trackedKeys = { "o", "O", "i", "a", "I", "A", "0", "^", "$", "h", "j", "k"
 local currentNewLinesRound = nil
 
 local rounds = {
-    { command = "o", insertText = "return ok", line = "if ready then" },
-    { command = "O", insertText = "local total = 0", line = "return total" },
-    { command = "o", insertText = "console.log(value)", line = "const value = read()" },
-    { command = "O", insertText = "# TODO", line = "write migration tests" },
-    { command = "o", insertText = "end", line = "while running do" },
-    { command = "O", insertText = "describe parser", line = "it handles spaces" },
+    { command = "o", insertText = "return ok", line = "if ready then", hint = "press `o`, then type `return ok`" },
+    { command = "O", insertText = "local total = 0", line = "return total", hint = "press `O`, then type `local total = 0`" },
+    { command = "o", insertText = "console.log(value)", line = "const value = read()", hint = "press `o`, then type `console.log(value)`" },
+    { command = "O", insertText = "# TODO", line = "write migration tests", hint = "press `O`, then type `# TODO`" },
+    { command = "o", insertText = "end", line = "while running do", hint = "press `o`, then type `end`" },
+    { command = "O", insertText = "describe parser", line = "it handles spaces", hint = "press `O`, then type `describe parser`" },
 }
 
 local function expectedLines(round)
@@ -85,6 +85,12 @@ function NewLines:getConfig()
 
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
+        description = string.format(
+            'type "%s" on a new line %s the current line',
+            round.insertText,
+            round.command == "O" and "above" or "below"
+        ),
+        hint = round.hint,
         command = round.command,
         insertText = round.insertText,
         line = round.line,

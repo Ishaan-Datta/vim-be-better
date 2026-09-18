@@ -52,7 +52,8 @@ local currentHybridMotionsRound = nil
 
 local rounds = {
     {
-        description = "change through the word with cw, then type bar",
+        description = "change through the word, then type bar",
+        hint = "use `cw`, then type `bar`",
         command = "cw",
         operator = "c",
         motion = "w",
@@ -62,7 +63,8 @@ local rounds = {
         kind = "change",
     },
     {
-        description = "delete through the next ( with df(",
+        description = "delete through the next (",
+        hint = "use `df(` to include the parenthesis in the deletion",
         command = "df(",
         operator = "d",
         motion = "f",
@@ -73,7 +75,8 @@ local rounds = {
         kind = "edit",
     },
     {
-        description = "delete until before the next ( with dt(",
+        description = "delete until before the next (",
+        hint = "use `dt(` to stop before the parenthesis",
         command = "dt(",
         operator = "d",
         motion = "t",
@@ -84,7 +87,8 @@ local rounds = {
         kind = "edit",
     },
     {
-        description = "delete back through the previous ( with dF(",
+        description = "delete back through the previous (",
+        hint = "use `dF(` to delete backward through the parenthesis",
         command = "dF(",
         operator = "d",
         motion = "F",
@@ -95,7 +99,8 @@ local rounds = {
         kind = "edit",
     },
     {
-        description = "delete back until after the previous ( with dT(",
+        description = "delete back until after the previous (",
+        hint = "use `dT(` to delete backward without deleting the parenthesis",
         command = "dT(",
         operator = "d",
         motion = "T",
@@ -106,7 +111,8 @@ local rounds = {
         kind = "edit",
     },
     {
-        description = "yank until before the next ( with yt(",
+        description = "yank until before the next (",
+        hint = "use `yt(` to yank up to, but not including, the parenthesis",
         command = "yt(",
         operator = "y",
         motion = "t",
@@ -117,7 +123,8 @@ local rounds = {
         kind = "yank",
     },
     {
-        description = "visually select inside braces with vi}",
+        description = "visually select inside braces",
+        hint = "use `vi}` to select the text inside the braces",
         command = "vi}",
         visualScope = "i",
         visualObject = "}",
@@ -255,6 +262,7 @@ function HybridMotions:getConfig()
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
         description = round.description,
+        hint = round.hint,
         command = round.command,
         operator = round.operator,
         motion = round.motion,

@@ -115,6 +115,11 @@ function RelativeRound:getConfig()
     log.info("getConfig", self.difficulty, GameUtils.difficultyToTime[self.difficulty])
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
+        description = "delete the line that says DELETE_ME",
+        hint = function()
+            return string.format("jump directly with `%s`", self:expectedCommands():gsub(" then dd$", ""))
+                .. ", then delete the line with `dd`"
+        end,
         canEndRound = true,
     }
     self.moved = false

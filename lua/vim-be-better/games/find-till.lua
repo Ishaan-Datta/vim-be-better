@@ -14,7 +14,8 @@ local currentFindTillRound = nil
 
 local rounds = {
     {
-        description = "delete q with fq then x",
+        description = "delete q",
+        hint = "use `fq` to move onto q, then press `x`",
         line = "start q finish",
         expected = "start  finish",
         cursorCol = 0,
@@ -23,7 +24,8 @@ local rounds = {
         },
     },
     {
-        description = "delete q with Fq then x",
+        description = "delete q",
+        hint = "use `Fq` to move back onto q, then press `x`",
         line = "start q finish",
         expected = "start  finish",
         cursorCol = 13,
@@ -32,7 +34,8 @@ local rounds = {
         },
     },
     {
-        description = "delete a with tq then x",
+        description = "delete a",
+        hint = "use `tq` to stop on the a before q, then press `x`",
         line = "start aq finish",
         expected = "start q finish",
         cursorCol = 0,
@@ -41,7 +44,8 @@ local rounds = {
         },
     },
     {
-        description = "delete a with Tq then x",
+        description = "delete a",
+        hint = "use `Tq` to stop on the a after q, then press `x`",
         line = "start qa finish",
         expected = "start q finish",
         cursorCol = 14,
@@ -50,7 +54,8 @@ local rounds = {
         },
     },
     {
-        description = "delete the second q with fq then ; then x",
+        description = "delete the second q",
+        hint = "use `fq` to find the first q, repeat with `;`, then press `x`",
         line = "a q one q two",
         expected = "a q one  two",
         cursorCol = 0,
@@ -60,7 +65,8 @@ local rounds = {
         },
     },
     {
-        description = "delete the first q with Fq then ; then x",
+        description = "delete the first q",
+        hint = "use `Fq` to find the second q, repeat backward with `;`, then press `x`",
         line = "one q two q z",
         expected = "one  two q z",
         cursorCol = 12,
@@ -70,7 +76,8 @@ local rounds = {
         },
     },
     {
-        description = "delete y with tq then ; then x",
+        description = "delete y",
+        hint = "use `tq`, repeat with `;` to stop on y, then press `x`",
         line = "a xq one yq two",
         expected = "a xq one q two",
         cursorCol = 0,
@@ -80,7 +87,8 @@ local rounds = {
         },
     },
     {
-        description = "delete x with Tq then ; then x",
+        description = "delete x",
+        hint = "use `Tq`, repeat backward with `;` to stop on x, then press `x`",
         line = "one qx two qy z",
         expected = "one q two qy z",
         cursorCol = 14,
@@ -173,6 +181,7 @@ function FindTill:getConfig()
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
         description = round.description,
+        hint = round.hint,
         line = round.line,
         expected = round.expected,
         cursorCol = round.cursorCol,

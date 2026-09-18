@@ -15,7 +15,8 @@ local currentSearchRound = nil
 
 local rounds = {
     {
-        description = "delete q with /q then x",
+        description = "delete q",
+        hint = "search with `/q<CR>`, then press `x`",
         line = "alpha q beta",
         expected = "alpha  beta",
         cursorCol = 0,
@@ -24,7 +25,8 @@ local rounds = {
         },
     },
     {
-        description = "delete q with ?q then x",
+        description = "delete q",
+        hint = "search backward with `?q<CR>`, then press `x`",
         line = "alpha q beta",
         expected = "alpha  beta",
         cursorCol = 11,
@@ -33,7 +35,8 @@ local rounds = {
         },
     },
     {
-        description = "delete the second q with /q then n then x",
+        description = "delete the second q",
+        hint = "search with `/q<CR>`, press `n`, then press `x`",
         line = "a q one q two",
         expected = "a q one  two",
         cursorCol = 0,
@@ -43,7 +46,8 @@ local rounds = {
         },
     },
     {
-        description = "delete the first q with ?q then n then x",
+        description = "delete the first q",
+        hint = "search backward with `?q<CR>`, press `n`, then press `x`",
         line = "one q two q z",
         expected = "one  two q z",
         cursorCol = 12,
@@ -53,7 +57,8 @@ local rounds = {
         },
     },
     {
-        description = "delete the first q with /q then N then x",
+        description = "delete the first q",
+        hint = "search with `/q<CR>`, press `N` to go back, then press `x`",
         line = "q one q two",
         expected = "one q two",
         cursorCol = 5,
@@ -63,7 +68,8 @@ local rounds = {
         },
     },
     {
-        description = "delete the second q with ?q then N then x",
+        description = "delete the second q",
+        hint = "search backward with `?q<CR>`, press `N` to go forward, then press `x`",
         line = "q one q two",
         expected = "q one  two",
         cursorCol = 5,
@@ -73,7 +79,8 @@ local rounds = {
         },
     },
     {
-        description = "delete the next foo with * then x",
+        description = "delete the next foo",
+        hint = "press `*` on foo to find the next match, then press `x`",
         line = "foo alpha foo beta",
         expected = "foo alpha oo beta",
         cursorCol = 0,
@@ -82,7 +89,8 @@ local rounds = {
         },
     },
     {
-        description = "delete the previous foo with # then x",
+        description = "delete the previous foo",
+        hint = "press `#` on foo to find the previous match, then press `x`",
         line = "foo alpha foo beta",
         expected = "oo alpha foo beta",
         cursorCol = 10,
@@ -91,7 +99,8 @@ local rounds = {
         },
     },
     {
-        description = "delete the third foo with * then n then x",
+        description = "delete the third foo",
+        hint = "press `*`, repeat with `n`, then press `x`",
         line = "foo one foo two foo",
         expected = "foo one foo two oo",
         cursorCol = 0,
@@ -101,7 +110,8 @@ local rounds = {
         },
     },
     {
-        description = "delete the first foo with # then n then x",
+        description = "delete the first foo",
+        hint = "press `#`, repeat backward with `n`, then press `x`",
         line = "foo one foo two foo",
         expected = "oo one foo two foo",
         cursorCol = 16,
@@ -111,7 +121,8 @@ local rounds = {
         },
     },
     {
-        description = "delete the middle foo with * then N then x",
+        description = "delete the middle foo",
+        hint = "press `*`, go to the previous match with `N`, then press `x`",
         line = "foo one foo two foo",
         expected = "foo one oo two foo",
         cursorCol = 8,
@@ -121,7 +132,8 @@ local rounds = {
         },
     },
     {
-        description = "delete the middle foo with # then N then x",
+        description = "delete the middle foo",
+        hint = "press `#`, go to the next match with `N`, then press `x`",
         line = "foo one foo two foo",
         expected = "foo one oo two foo",
         cursorCol = 8,
@@ -234,6 +246,7 @@ function Search:getConfig()
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
         description = round.description,
+        hint = round.hint,
         line = round.line,
         expected = round.expected,
         cursorCol = round.cursorCol,

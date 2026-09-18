@@ -26,9 +26,13 @@ end
 
 function WhackAMoleRound:getConfig()
     log.info("getConfig", self.difficulty, GameUtils.difficultyToTime[self.difficulty])
-    return {
-        roundTime = GameUtils.difficultyToTime[self.difficulty]
+    self.config = {
+        roundTime = GameUtils.difficultyToTime[self.difficulty],
+        description = "locate the character marked by ^ and invert its case",
+        hint = "move to the marked character, then press `~` to invert its case",
     }
+
+    return self.config
 end
 
 function WhackAMoleRound:checkForWin()
@@ -84,4 +88,3 @@ function WhackAMoleRound:name()
 end
 
 return WhackAMoleRound
-

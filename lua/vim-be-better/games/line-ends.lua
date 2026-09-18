@@ -12,12 +12,12 @@ local trackedKeys = { "I", "A", "i", "a", "0", "^", "$", "h", "l", "w", "e", "b"
 local currentLineEndsRound = nil
 
 local rounds = {
-    { command = "I", insertText = "TODO: ", line = "review the parser output" },
-    { command = "A", insertText = " -- done", line = "ship the cache fix" },
-    { command = "I", insertText = "local ", line = "count = get_total()" },
-    { command = "A", insertText = ";", line = "return status" },
-    { command = "I", insertText = "# ", line = "write release notes" },
-    { command = "A", insertText = ".", line = "The migration is safe" },
+    { command = "I", insertText = "TODO: ", line = "review the parser output", hint = "press `I`, then type `TODO: `" },
+    { command = "A", insertText = " -- done", line = "ship the cache fix", hint = "press `A`, then type ` -- done`" },
+    { command = "I", insertText = "local ", line = "count = get_total()", hint = "press `I`, then type `local `" },
+    { command = "A", insertText = ";", line = "return status", hint = "press `A`, then type `;`" },
+    { command = "I", insertText = "# ", line = "write release notes", hint = "press `I`, then type `# `" },
+    { command = "A", insertText = ".", line = "The migration is safe", hint = "press `A`, then type `.`" },
 }
 
 local function expectedLine(round)
@@ -66,6 +66,12 @@ function LineEnds:getConfig()
 
     self.config = {
         roundTime = GameUtils.difficultyToTime[self.difficulty],
+        description = string.format(
+            'type "%s" at the %s of the line',
+            round.insertText,
+            round.command == "I" and "beginning" or "end"
+        ),
+        hint = round.hint,
         command = round.command,
         insertText = round.insertText,
         line = round.line,
